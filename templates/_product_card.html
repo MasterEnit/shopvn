@@ -1,0 +1,46 @@
+<div class="card product-card border-0 shadow-sm h-100 hover-lift">
+    {% if product.is_on_sale %}
+    <span class="badge bg-danger sale-badge">Giảm giá</span>
+    {% endif %}
+    <a href="{{ url_for('product_detail', slug=product.slug) }}">
+        {% if product.image %}
+        <img src="{{ url_for('static', filename='images/' + product.image) }}"
+             class="card-img-top product-img" alt="{{ product.name }}">
+        {% else %}
+        <div class="card-img-top product-img-placeholder d-flex align-items-center justify-content-center bg-light">
+            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+        </div>
+        {% endif %}
+    </a>
+    <div class="card-body d-flex flex-column">
+        <a href="{{ url_for('product_detail', slug=product.slug) }}" class="text-decoration-none">
+            <h6 class="card-title product-title text-dark">{{ product.name }}</h6>
+        </a>
+        {% if product.category %}
+        <small class="text-muted mb-2">{{ product.category.name }}</small>
+        {% endif %}
+        <div class="mt-auto">
+            {% if product.is_on_sale %}
+            <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold text-danger">{{ product.sale_price|currency }}</span>
+                <small class="text-muted text-decoration-line-through">{{ product.price|currency }}</small>
+            </div>
+            {% else %}
+            <span class="fw-bold text-primary">{{ product.price|currency }}</span>
+            {% endif %}
+        </div>
+        <form action="{{ url_for('add_to_cart') }}" method="post" class="mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="product_id" value="{{ product.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-primary btn-sm w-100 add-to-cart-btn"
+                    {% if product.stock <= 0 %}disabled{% endif %}>
+                {% if product.stock > 0 %}
+                <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                {% else %}
+                Hết hàng
+                {% endif %}
+            </button>
+        </form>
+    </div>
+</div>

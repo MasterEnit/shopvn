@@ -1,0 +1,119 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">Dashboard</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
+                    <i class="bi bi-bag"></i>
+                </div>
+                <div>
+                    <p class="text-muted mb-0 small">Đơn hàng</p>
+                    <h3 class="fw-bold mb-0">{{ total_orders }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-success bg-opacity-10 text-success me-3">
+                    <i class="bi bi-currency-exchange"></i>
+                </div>
+                <div>
+                    <p class="text-muted mb-0 small">Doanh thu</p>
+                    <h3 class="fw-bold mb-0">{{ total_revenue|currency }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning me-3">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div>
+                    <p class="text-muted mb-0 small">Sản phẩm</p>
+                    <h3 class="fw-bold mb-0">{{ total_products }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-info bg-opacity-10 text-info me-3">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <p class="text-muted mb-0 small">Khách hàng</p>
+                    <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0">Đơn hàng gần đây</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td class="fw-medium">{{ order.order_code }}</td>
+                    <td>{{ order.full_name }}</td>
+                    <td class="fw-bold">{{ order.total_amount|currency }}</td>
+                    <td>
+                        {% if order.payment_status == 'paid' %}
+                        <span class="badge bg-success">Đã TT</span>
+                        {% elif order.payment_status == 'failed' %}
+                        <span class="badge bg-danger">Thất bại</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Chờ TT</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.order_status == 'delivered' %}
+                        <span class="badge bg-success">Đã giao</span>
+                        {% elif order.order_status == 'shipping' %}
+                        <span class="badge bg-info">Đang giao</span>
+                        {% elif order.order_status == 'confirmed' %}
+                        <span class="badge bg-primary">Xác nhận</span>
+                        {% elif order.order_status == 'cancelled' %}
+                        <span class="badge bg-danger">Đã hủy</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Chờ xử lý</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted small">{{ order.created_at.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_order_detail', id=order.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

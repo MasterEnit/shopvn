@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+instance/
+.env
+*.db
+.DS_Store
+static/images/*
+!static/images/.gitkeep

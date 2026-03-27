@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}ShopVN - Mua sắm trực tuyến uy tín{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold text-white mb-3">Mua Sắm <span class="text-warning">Thông Minh</span></h1>
+                <p class="lead text-white-50 mb-4">Hàng ngàn sản phẩm chất lượng, giá tốt nhất. Thanh toán an toàn qua Ngân Lượng.</p>
+                <a href="{{ url_for('products') }}" class="btn btn-warning btn-lg px-4">
+                    <i class="bi bi-bag-heart"></i> Mua ngay
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">Danh mục sản phẩm</h2>
+        <div class="row g-3">
+            {% for cat in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('products', **{'danh-muc': cat.slug}) }}" class="category-card text-decoration-none">
+                    <div class="card border-0 shadow-sm text-center p-3 h-100 hover-lift">
+                        <i class="bi bi-tag fs-1 text-primary"></i>
+                        <p class="mt-2 mb-0 fw-medium text-dark">{{ cat.name }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Sale Products -->
+{% if sale_products %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0"><i class="bi bi-lightning text-danger"></i> Đang giảm giá</h2>
+        </div>
+        <div class="row g-4">
+            {% for product in sale_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include '_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">Sản phẩm mới</h2>
+            <a href="{{ url_for('products') }}" class="btn btn-outline-primary btn-sm">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include '_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Trust Badges -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-6">
+                <div class="p-3">
+                    <i class="bi bi-truck fs-1 text-primary"></i>
+                    <h6 class="mt-2 fw-bold">Giao hàng nhanh</h6>
+                    <small class="text-muted">Toàn quốc</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-3">
+                    <i class="bi bi-shield-check fs-1 text-primary"></i>
+                    <h6 class="mt-2 fw-bold">Thanh toán an toàn</h6>
+                    <small class="text-muted">Ngân Lượng</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-3">
+                    <i class="bi bi-arrow-repeat fs-1 text-primary"></i>
+                    <h6 class="mt-2 fw-bold">Đổi trả dễ dàng</h6>
+                    <small class="text-muted">Trong 30 ngày</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="p-3">
+                    <i class="bi bi-headset fs-1 text-primary"></i>
+                    <h6 class="mt-2 fw-bold">Hỗ trợ 24/7</h6>
+                    <small class="text-muted">Tận tâm</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

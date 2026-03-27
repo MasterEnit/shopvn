@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Thanh toán - ShopVN{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-credit-card"></i> Thanh toán</h2>
+
+    <form method="post" id="checkout-form">
+        {{ form.hidden_tag() }}
+        <div class="row g-4">
+            <!-- Shipping Info -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt"></i> Thông tin giao hàng</h5>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">{{ form.full_name.label.text }} <span class="text-danger">*</span></label>
+                                {{ form.full_name(class="form-control", placeholder="Nhập họ và tên") }}
+                                {% for error in form.full_name.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.email.label.text }} <span class="text-danger">*</span></label>
+                                {{ form.email(class="form-control", placeholder="email@example.com") }}
+                                {% for error in form.email.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.phone.label.text }} <span class="text-danger">*</span></label>
+                                {{ form.phone(class="form-control", placeholder="0xxx xxx xxx") }}
+                                {% for error in form.phone.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">{{ form.address.label.text }} <span class="text-danger">*</span></label>
+                                {{ form.address(class="form-control", rows="3", placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố") }}
+                                {% for error in form.address.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">{{ form.note.label.text }}</label>
+                                {{ form.note(class="form-control", rows="2", placeholder="Ghi chú cho đơn hàng (tùy chọn)") }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-wallet2"></i> Phương thức thanh toán</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.payment_method.label.text }}</label>
+                                {{ form.payment_method(class="form-select", id="payment-method") }}
+                            </div>
+                            <div class="col-md-6" id="bank-select-wrapper">
+                                <label class="form-label">Chọn ngân hàng</label>
+                                {{ form.bank_code(class="form-select", id="bank-code") }}
+                            </div>
+                        </div>
+                        <div class="mt-3 p-3 bg-light rounded">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check text-success"></i>
+                                Thanh toán được bảo mật qua cổng <strong>Ngân Lượng</strong>.
+                                Thông tin thẻ của bạn được mã hóa an toàn.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Đơn hàng của bạn</h5>
+                        {% for item in items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <div class="d-flex align-items-center">
+                                {% if item.product.image %}
+                                <img src="{{ url_for('static', filename='images/' + item.product.image) }}"
+                                     class="rounded me-2" width="45" height="45" style="object-fit: cover;">
+                                {% else %}
+                                <div class="bg-light rounded me-2 d-flex align-items-center justify-content-center"
+                                     style="width: 45px; height: 45px;">
+                                    <i class="bi bi-image text-muted small"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <small class="fw-medium d-block" style="max-width: 200px;">{{ item.product.name }}</small>
+                                    <small class="text-muted">x{{ item.quantity }}</small>
+                                </div>
+                            </div>
+                            <span class="fw-medium">{{ item.subtotal|currency }}</span>
+                        </div>
+                        {% endfor %}
+
+                        <div class="d-flex justify-content-between mb-2 mt-3">
+                            <span>Tạm tính</span>
+                            <span>{{ total|currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Phí vận chuyển</span>
+                            <span class="text-success">Miễn phí</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="fw-bold fs-5">Tổng cộng</span>
+                            <span class="fw-bold fs-5 text-danger">{{ total|currency }}</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-lock"></i> Đặt hàng & Thanh toán
+                        </button>
+                        <p class="text-center mt-2">
+                            <small class="text-muted">Bằng việc đặt hàng, bạn đồng ý với điều khoản sử dụng.</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const bankList = {{ bank_list|tojson }};
+const paymentMethod = document.getElementById('payment-method');
+const bankCode = document.getElementById('bank-code');
+const bankWrapper = document.getElementById('bank-select-wrapper');
+
+function updateBanks() {
+    const method = paymentMethod.value;
+    const banks = bankList[method] || [];
+    bankCode.innerHTML = '<option value="">-- Chọn ngân hàng --</option>';
+    banks.forEach(b => {
+        bankCode.innerHTML += `<option value="${b.code}">${b.name}</option>`;
+    });
+    bankWrapper.style.display = banks.length > 0 ? 'block' : 'none';
+}
+
+paymentMethod.addEventListener('change', updateBanks);
+updateBanks();
+</script>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - ShopVN{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Sản phẩm</a></li>
+            {% if product.category %}
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('products', **{'danh-muc': product.category.slug}) }}">{{ product.category.name }}</a>
+            </li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Product Image -->
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm">
+                {% if product.image %}
+                <img src="{{ url_for('static', filename='images/' + product.image) }}"
+                     class="card-img-top p-3" alt="{{ product.name }}" style="max-height: 400px; object-fit: contain;">
+                {% else %}
+                <div class="d-flex align-items-center justify-content-center bg-light" style="height: 400px;">
+                    <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-7">
+            <h1 class="h3 fw-bold">{{ product.name }}</h1>
+            {% if product.category %}
+            <span class="badge bg-light text-dark mb-3">{{ product.category.name }}</span>
+            {% endif %}
+
+            <div class="my-3">
+                {% if product.is_on_sale %}
+                <div class="d-flex align-items-center gap-3">
+                    <span class="h2 text-danger fw-bold mb-0">{{ product.sale_price|currency }}</span>
+                    <span class="h5 text-muted text-decoration-line-through mb-0">{{ product.price|currency }}</span>
+                    {% set discount = ((product.price - product.sale_price) / product.price * 100)|int %}
+                    <span class="badge bg-danger">-{{ discount }}%</span>
+                </div>
+                {% else %}
+                <span class="h2 text-primary fw-bold">{{ product.price|currency }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                {% if product.stock > 0 %}
+                <span class="text-success"><i class="bi bi-check-circle"></i> Còn {{ product.stock }} sản phẩm</span>
+                {% else %}
+                <span class="text-danger"><i class="bi bi-x-circle"></i> Hết hàng</span>
+                {% endif %}
+            </div>
+
+            {% if product.stock > 0 %}
+            <form action="{{ url_for('add_to_cart') }}" method="post" class="mb-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <label class="fw-medium">Số lượng:</label>
+                    <div class="input-group" style="width: 140px;">
+                        <button type="button" class="btn btn-outline-secondary qty-btn" data-action="minus">-</button>
+                        <input type="number" name="quantity" class="form-control text-center qty-input"
+                               value="1" min="1" max="{{ product.stock }}">
+                        <button type="button" class="btn btn-outline-secondary qty-btn" data-action="plus">+</button>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+            {% if product.description %}
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-2">Mô tả sản phẩm</h5>
+                    <div class="product-description">{{ product.description|safe }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related %}
+    <section class="mt-5">
+        <h3 class="section-title">Sản phẩm liên quan</h3>
+        <div class="row g-3">
+            {% for product in related %}
+            <div class="col-6 col-md-3">
+                {% include '_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

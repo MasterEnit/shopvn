@@ -1,0 +1,30 @@
+databases:
+  - name: shopvn-db
+    plan: free
+    databaseName: shopvn
+    user: shopvn
+
+services:
+  - type: web
+    name: shopvn
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 3 --timeout 120
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shopvn-db
+          property: connectionString
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: NGANLUONG_URL
+        sync: false
+      - key: NGANLUONG_MERCHANT_ID
+        sync: false
+      - key: NGANLUONG_MERCHANT_PASSWORD
+        sync: false
+      - key: NGANLUONG_RECEIVER_EMAIL
+        sync: false
